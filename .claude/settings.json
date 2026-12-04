@@ -5,9 +5,16 @@
         "source": "github",
         "repo": "alaturqua/claude-token-saver"
       }
+    },
+    "instagram-agent-skill": {
+      "source": {
+        "source": "github",
+        "repo": "Jakeschincariol/instagram-agent-skill"
+      }
     }
   },
   "enabledPlugins": {
-    "token-saver@token-saver": true
+    "token-saver@token-saver": true,
+    "instagram-agent@instagram-agent-skill": true
   }
 }
