@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three.js Starter</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #0e1116; color: #e8eaed; font: 14px/1.4 system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hud { position: fixed; left: 16px; bottom: 16px; opacity: .7; pointer-events: none; }
+  #err { position: fixed; inset: auto 16px 16px auto; color: #ff8a80; white-space: pre-wrap; }
+</style>
+<!-- Pin ONE exact version for both entries. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="hud">Drag to orbit, scroll to zoom</div>
+<div id="err"></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+try {
+  const stage = document.getElementById('stage');
+
+  // Renderer: colour space and tone mapping are set explicitly so intent is clear.
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.9;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0e1116);
+
+  // Image-based light so PBR materials don't look flat.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = 0.5;
+  pmrem.dispose();
+
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(7, 4.5, 9);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.target.set(0, 0.8, 0);
+
+  // Physical-unit lights (r155+).
+  scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1410, 0.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+  sun.position.set(5, 8, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 30 });
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun);
+
+  // Content.
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(8, 64),
+    new THREE.MeshStandardMaterial({ color: 0x2a3140, roughness: 0.9 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const knot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(0.6, 0.22, 200, 32),
+    new THREE.MeshPhysicalMaterial({ color: 0xff6f59, roughness: 0.25, metalness: 0.1, clearcoat: 1 })
+  );
+  knot.position.y = 1.2;
+  knot.castShadow = true;
+  scene.add(knot);
+
+  // Many copies of one thing: one draw call with InstancedMesh.
+  const COUNT = 60;
+  const pillars = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.16, 1, 0.16),
+    new THREE.MeshStandardMaterial({ color: 0x8fb3ff, roughness: 0.5 }),
+    COUNT
+  );
+  pillars.castShadow = pillars.receiveShadow = true;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+  for (let i = 0; i < COUNT; i++) {
+    const a = (i / COUNT) * Math.PI * 2, r = 3.5 + (i % 3) * 0.6, h = 0.4 + ((i * 37) % 10) / 6;
+    p.set(Math.cos(a) * r, h / 2, Math.sin(a) * r);
+    s.set(1, h, 1);
+    pillars.setMatrixAt(i, m.compose(p, q, s));
+  }
+  scene.add(pillars);
+
+  // Size from the container, not the window.
+  const resize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(stage);
+  resize();
+
+  // One loop. Delta time keeps speed independent of frame rate.
+  const timer = new THREE.Clock();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setAnimationLoop(() => {
+    const dt = timer.getDelta();
+    if (!reduce) knot.rotation.y += dt * 0.6;
+    controls.update();
+    renderer.render(scene, camera);
+  });
+
+  // Free GPU memory when the page goes away (or a component unmounts).
+  addEventListener('pagehide', () => {
+    renderer.setAnimationLoop(null);
+    ro.disconnect();
+    controls.dispose();
+    scene.traverse(o => {
+      o.geometry?.dispose();
+      [].concat(o.material || []).forEach(mat => mat.dispose());
+    });
+    envRT.dispose();
+    renderer.dispose();
+  });
+} catch (e) {
+  document.getElementById('err').textContent = 'Could not start WebGL: ' + e.message;
+  console.error(e);
+}
+</script>
+</body>
+</html>
