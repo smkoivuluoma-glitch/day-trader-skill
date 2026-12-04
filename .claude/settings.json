@@ -35,6 +35,12 @@
         "source": "github",
         "repo": "Leonxlnx/earshot"
       }
+    },
+    "claude-video": {
+      "source": {
+        "source": "github",
+        "repo": "bradautomates/claude-video"
+      }
     }
   },
   "enabledPlugins": {
@@ -43,6 +49,7 @@
     "claude-vibes@claude-vibes": true,
     "lemo-opuscar@lemolab": true,
     "blender-skills@blender-skills": true,
-    "earshot@earshot": true
+    "earshot@earshot": true,
+    "watch@claude-video": true
   }
 }
