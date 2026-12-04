@@ -17,11 +17,18 @@
         "source": "github",
         "repo": "mike-coulbourn/claude-vibes"
       }
+    },
+    "lemolab": {
+      "source": {
+        "source": "github",
+        "repo": "lemomo-ai/lemo-opuscar"
+      }
     }
   },
   "enabledPlugins": {
     "token-saver@token-saver": true,
     "instagram-agent@instagram-agent-skill": true,
-    "claude-vibes@claude-vibes": true
+    "claude-vibes@claude-vibes": true,
+    "lemo-opuscar@lemolab": true
   }
 }
