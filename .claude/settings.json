@@ -11,10 +11,17 @@
         "source": "github",
         "repo": "Jakeschincariol/instagram-agent-skill"
       }
+    },
+    "claude-vibes": {
+      "source": {
+        "source": "github",
+        "repo": "mike-coulbourn/claude-vibes"
+      }
     }
   },
   "enabledPlugins": {
     "token-saver@token-saver": true,
-    "instagram-agent@instagram-agent-skill": true
+    "instagram-agent@instagram-agent-skill": true,
+    "claude-vibes@claude-vibes": true
   }
 }
