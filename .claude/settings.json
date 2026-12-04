@@ -41,6 +41,12 @@
         "source": "github",
         "repo": "bradautomates/claude-video"
       }
+    },
+    "perplexity-mcp-server": {
+      "source": {
+        "source": "github",
+        "repo": "perplexityai/modelcontextprotocol"
+      }
     }
   },
   "enabledPlugins": {
@@ -50,6 +56,7 @@
     "lemo-opuscar@lemolab": true,
     "blender-skills@blender-skills": true,
     "earshot@earshot": true,
-    "watch@claude-video": true
+    "watch@claude-video": true,
+    "perplexity@perplexity-mcp-server": true
   }
 }
