@@ -29,6 +29,12 @@
         "source": "github",
         "repo": "arjun988/blender-skills"
       }
+    },
+    "earshot": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/earshot"
+      }
     }
   },
   "enabledPlugins": {
@@ -36,6 +42,7 @@
     "instagram-agent@instagram-agent-skill": true,
     "claude-vibes@claude-vibes": true,
     "lemo-opuscar@lemolab": true,
-    "blender-skills@blender-skills": true
+    "blender-skills@blender-skills": true,
+    "earshot@earshot": true
   }
 }
