@@ -23,12 +23,19 @@
         "source": "github",
         "repo": "lemomo-ai/lemo-opuscar"
       }
+    },
+    "blender-skills": {
+      "source": {
+        "source": "github",
+        "repo": "arjun988/blender-skills"
+      }
     }
   },
   "enabledPlugins": {
     "token-saver@token-saver": true,
     "instagram-agent@instagram-agent-skill": true,
     "claude-vibes@claude-vibes": true,
-    "lemo-opuscar@lemolab": true
+    "lemo-opuscar@lemolab": true,
+    "blender-skills@blender-skills": true
   }
 }
