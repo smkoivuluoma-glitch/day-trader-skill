@@ -11,10 +11,52 @@
         "source": "github",
         "repo": "Jakeschincariol/instagram-agent-skill"
       }
+    },
+    "claude-vibes": {
+      "source": {
+        "source": "github",
+        "repo": "mike-coulbourn/claude-vibes"
+      }
+    },
+    "lemolab": {
+      "source": {
+        "source": "github",
+        "repo": "lemomo-ai/lemo-opuscar"
+      }
+    },
+    "blender-skills": {
+      "source": {
+        "source": "github",
+        "repo": "arjun988/blender-skills"
+      }
+    },
+    "earshot": {
+      "source": {
+        "source": "github",
+        "repo": "Leonxlnx/earshot"
+      }
+    },
+    "claude-video": {
+      "source": {
+        "source": "github",
+        "repo": "bradautomates/claude-video"
+      }
+    },
+    "perplexity-mcp-server": {
+      "source": {
+        "source": "github",
+        "repo": "perplexityai/modelcontextprotocol"
+      }
     }
   },
   "enabledPlugins": {
     "token-saver@token-saver": true,
-    "instagram-agent@instagram-agent-skill": true
+    "instagram-agent@instagram-agent-skill": true,
+    "claude-vibes@claude-vibes": true,
+    "lemo-opuscar@lemolab": true,
+    "blender-skills@blender-skills": true,
+    "earshot@earshot": true,
+    "watch@claude-video": true,
+    "perplexity@perplexity-mcp-server": true
   }
 }
