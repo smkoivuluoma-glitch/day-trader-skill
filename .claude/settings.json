@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "token-saver": {
+      "source": {
+        "source": "github",
+        "repo": "alaturqua/claude-token-saver"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "token-saver@token-saver": true
+  }
+}
