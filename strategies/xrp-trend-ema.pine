@@ -1,15 +1,17 @@
 //@version=6
 // XRP trend-following EMA cross, long only (spot). A first draft to test on paper, not a recommendation.
-// Chart: COINBASE:XRPUSD, 4-hour bars. Backtest on the same venue the Nyria bot routes to (Coinbase),
+// Chart: POLONIEX:XRPUSDT, 4-hour bars. Backtest on the venue you trade on (Poloniex),
 // so the candles and prices match the broker's.
+// Note: Nyria does not support Poloniex (docs.nyria.io/integrations, read 2026-12-05), so these
+// alerts cannot be routed to Poloniex through Nyria.
 // Create one TradingView alert on this strategy with "Order fills only" and paste
 // examples/alerts/tradingview-strategy-message.json into the Message box.
 //
-// Costs: Nyria sends market orders, which pay Coinbase Advanced's taker fee. 0.9% is the US entry tier
-// after the Sep 2026 fee change (EU/UK entry tier: 0.5%). Set commission_value to your own tier.
+// Costs: market orders pay the taker fee. 0.2% is Poloniex's base spot tier (third-party sources,
+// 2026; check Poloniex's own fee page). Set commission_value to your own tier.
 strategy("XRP Trend EMA Cross", overlay = true,
      default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
-     commission_type = strategy.commission.percent, commission_value = 0.9,
+     commission_type = strategy.commission.percent, commission_value = 0.2,
      slippage = 3)
 
 fastLen   = input.int(9,   "Fast EMA",         minval = 1)
