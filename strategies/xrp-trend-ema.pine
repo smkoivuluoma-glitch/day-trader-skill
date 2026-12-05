@@ -45,8 +45,9 @@ longEntry = ta.crossover(fastMA, slowMA) and close > trendMA and inWindow
 longExit  = ta.crossunder(fastMA, slowMA)
 
 // Altrady webhook JSON. Market orders; Altrady closes with a limit 10% from the price.
+altradyExchange = str.split(altradySymbol, "_").get(0)
 altradyFields = '"api_key": "' + altradyKey + '", "api_secret": "' + altradySecret +
-     '", "exchange": "PLNX", "symbol": "' + altradySymbol + '", "side": "long", "order_type": "market"'
+     '", "exchange": "' + altradyExchange + '", "symbol": "' + altradySymbol + '", "side": "long", "order_type": "market"'
 openMessage  = '{"action": "open", '  + altradyFields + '}'
 closeMessage = '{"action": "close", ' + altradyFields + '}'
 
