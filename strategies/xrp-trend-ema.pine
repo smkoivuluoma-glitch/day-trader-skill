@@ -1,0 +1,63 @@
+//@version=6
+// XRP trend-following EMA cross, long only (spot). A first draft to test on paper, not a recommendation.
+// Chart: POLONIEX:XRPUSDT, 4-hour bars. Backtest on the venue you trade on (Poloniex),
+// so the candles and prices match the broker's.
+//
+// Orders go to Poloniex through an Altrady TradingView Bot (help.altrady.com, read 2026-12-05):
+// 1. Altrady: create a TradingView Bot on your Poloniex account. Copy its API key and secret.
+// 2. Paste them into this strategy's settings (group "Altrady"), not into this file.
+// 3. TradingView: one alert on this strategy, "Order fills only", Webhook URL from the bot,
+//    Message box exactly: {{strategy.order.alert_message}}
+//    Each fill then sends its own JSON: "open" on entry, "close" on exit.
+// Order size comes from the Altrady bot settings; the alerts set none.
+//
+// Costs: market orders pay the taker fee. 0.2% is Poloniex's base spot tier (third-party sources,
+// 2026; check Poloniex's own fee page). Set commission_value to your own tier.
+strategy("XRP Trend EMA Cross", overlay = true,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.2,
+     slippage = 3)
+
+fastLen   = input.int(9,   "Fast EMA",         minval = 1)
+slowLen   = input.int(21,  "Slow EMA",         minval = 2)
+trendLen  = input.int(200, "Trend filter EMA", minval = 10)
+// Out-of-sample split: pick settings on "In-sample" only, then judge them once on "Out-of-sample".
+testStart = input.time(timestamp("2025-12-01"), "Out-of-sample start")
+window    = input.string("All", "Backtest window", options = ["All", "In-sample", "Out-of-sample"])
+
+// The bot key and secret live only in the chart's settings, never in this file or a commit.
+altradyKey    = input.string("", "Altrady bot API key",    group = "Altrady")
+altradySecret = input.string("", "Altrady bot API secret", group = "Altrady")
+altradySymbol = input.string("PLNX_USDT_XRP", "Altrady symbol (EXCHANGE_QUOTE_BASE)", group = "Altrady")
+
+fastMA  = ta.ema(close, fastLen)
+slowMA  = ta.ema(close, slowLen)
+trendMA = ta.ema(close, trendLen)
+
+outOfSample = time >= testStart
+inWindow = switch window
+    "In-sample"     => not outOfSample
+    "Out-of-sample" => outOfSample
+    => true
+
+longEntry = ta.crossover(fastMA, slowMA) and close > trendMA and inWindow
+// Exits are never filtered by the window, so a trade opened in the window always closes.
+longExit  = ta.crossunder(fastMA, slowMA)
+
+// Altrady webhook JSON. Market orders; Altrady closes with a limit 10% from the price.
+altradyExchange = str.split(altradySymbol, "_").get(0)
+altradyFields = '"api_key": "' + altradyKey + '", "api_secret": "' + altradySecret +
+     '", "exchange": "' + altradyExchange + '", "symbol": "' + altradySymbol + '", "side": "long", "order_type": "market"'
+openMessage  = '{"action": "open", '  + altradyFields + '}'
+closeMessage = '{"action": "close", ' + altradyFields + '}'
+
+if longEntry
+    strategy.entry("Long", strategy.long, alert_message = openMessage)
+
+if longExit
+    strategy.close("Long", alert_message = closeMessage)
+
+plot(fastMA,  "Fast EMA",  color.teal)
+plot(slowMA,  "Slow EMA",  color.orange)
+plot(trendMA, "Trend EMA", color.gray, 2)
+bgcolor(outOfSample ? color.new(color.blue, 92) : na, title = "Out-of-sample")
