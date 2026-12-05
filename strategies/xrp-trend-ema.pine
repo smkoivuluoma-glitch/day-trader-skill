@@ -1,24 +1,36 @@
 //@version=6
 // XRP trend-following EMA cross, long only (spot). A first draft to test on paper, not a recommendation.
-// Chart: XRPUSD (Coinbase) or XRPUSDT (Binance), 4-hour bars.
+// Chart: COINBASE:XRPUSD, 4-hour bars. Backtest on the same venue the Nyria bot routes to (Coinbase),
+// so the candles and prices match the broker's.
 // Create one TradingView alert on this strategy with "Order fills only" and paste
 // examples/alerts/tradingview-strategy-message.json into the Message box.
+//
+// Costs: Nyria sends market orders, which pay Coinbase Advanced's taker fee. 0.9% is the US entry tier
+// after the Sep 2026 fee change (EU/UK entry tier: 0.5%). Set commission_value to your own tier.
 strategy("XRP Trend EMA Cross", overlay = true,
      default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
-     commission_type = strategy.commission.percent, commission_value = 0.1,
+     commission_type = strategy.commission.percent, commission_value = 0.9,
      slippage = 3)
 
-fastLen  = input.int(9,   "Fast EMA",          minval = 1)
-slowLen  = input.int(21,  "Slow EMA",          minval = 2)
-trendLen = input.int(200, "Trend filter EMA",  minval = 10)
+fastLen   = input.int(9,   "Fast EMA",         minval = 1)
+slowLen   = input.int(21,  "Slow EMA",         minval = 2)
+trendLen  = input.int(200, "Trend filter EMA", minval = 10)
+// Out-of-sample split: pick settings on "In-sample" only, then judge them once on "Out-of-sample".
+testStart = input.time(timestamp("2025-12-01"), "Out-of-sample start")
+window    = input.string("All", "Backtest window", options = ["All", "In-sample", "Out-of-sample"])
 
 fastMA  = ta.ema(close, fastLen)
 slowMA  = ta.ema(close, slowLen)
 trendMA = ta.ema(close, trendLen)
 
-// Entry: fast EMA crosses above slow EMA while price is above the trend EMA.
-longEntry = ta.crossover(fastMA, slowMA) and close > trendMA
-// Exit: fast EMA crosses back below slow EMA.
+outOfSample = time >= testStart
+inWindow = switch window
+    "In-sample"     => not outOfSample
+    "Out-of-sample" => outOfSample
+    => true
+
+longEntry = ta.crossover(fastMA, slowMA) and close > trendMA and inWindow
+// Exits are never filtered by the window, so a trade opened in the window always closes.
 longExit  = ta.crossunder(fastMA, slowMA)
 
 if longEntry
@@ -30,3 +42,4 @@ if longExit
 plot(fastMA,  "Fast EMA",  color.teal)
 plot(slowMA,  "Slow EMA",  color.orange)
 plot(trendMA, "Trend EMA", color.gray, 2)
+bgcolor(outOfSample ? color.new(color.blue, 92) : na, title = "Out-of-sample")
