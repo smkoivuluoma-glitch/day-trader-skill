@@ -1,0 +1,62 @@
+//@version=6
+// XRP 15-minute day-trade strategy, long only (spot). For TradingView paper trading, not a recommendation.
+// Chart: POLONIEX:XRPUSDT, 15-minute bars.
+//
+// Rules
+// - Trade only inside the trading window (default 13:00-21:00 UTC, the US-hours overlap). Flat at its end.
+// - Entry: EMA 9 crosses above EMA 21 on a closed bar, with the close above the day's VWAP.
+// - Stop: ATR x 1.5 under the entry bar's close. Target: 2R. Both set at entry, never moved.
+// - At most 3 entries a day, one position at a time.
+//
+// Paper trading: TradingView strategies do not place paper orders by themselves. Create an alert on this
+// strategy ("Order fills only", Message: {{strategy.order.alert_message}}) and place each order by hand in
+// the Paper Trading account with the stop and target from the alert.
+strategy("XRP 15m Day Trade", overlay = true,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.2,
+     slippage = 3)
+
+fastLen     = input.int(9,      "Fast EMA",            minval = 1)
+slowLen     = input.int(21,     "Slow EMA",            minval = 2)
+atrLen      = input.int(14,     "ATR length",          minval = 1)
+atrMult     = input.float(1.5,  "Stop = ATR x",        minval = 0.1, step = 0.1)
+rewardR     = input.float(2.0,  "Target (R)",          minval = 0.5, step = 0.5)
+maxEntries  = input.int(3,      "Max entries per day", minval = 1)
+tradeWindow = input.session("1300-2100", "Trading window (UTC)")
+
+fastMA = ta.ema(close, fastLen)
+slowMA = ta.ema(close, slowLen)
+dayVwap = ta.vwap(hlc3)
+atr = ta.atr(atrLen)
+inWindow = not na(time(timeframe.period, tradeWindow, "UTC"))
+
+var int entriesToday = 0
+if timeframe.change("D")
+    entriesToday := 0
+
+// Stop and target are fixed from the signal bar; the fill is the next bar's open, so 1R drifts slightly.
+var float stopPrice   = na
+var float targetPrice = na
+
+longEntry = inWindow and strategy.position_size == 0 and entriesToday < maxEntries and
+     ta.crossover(fastMA, slowMA) and close > dayVwap
+
+if longEntry
+    stopPrice   := close - atrMult * atr
+    targetPrice := close + rewardR * (close - stopPrice)
+    entriesToday += 1
+    strategy.entry("Long", strategy.long, alert_message = "BUY XRPUSDT ~" + str.tostring(close, format.mintick) +
+         " | stop " + str.tostring(stopPrice, format.mintick) + " | target " + str.tostring(targetPrice, format.mintick))
+
+strategy.exit("Stop/Target", "Long", stop = stopPrice, limit = targetPrice,
+     alert_message = "SELL XRPUSDT: stop or target hit")
+
+if not inWindow
+    strategy.close("Long", comment = "Window end", alert_message = "SELL XRPUSDT: trading window ended")
+
+plot(fastMA,  "Fast EMA", color.teal)
+plot(slowMA,  "Slow EMA", color.orange)
+plot(dayVwap, "VWAP",     color.purple, 2)
+plot(strategy.position_size > 0 ? stopPrice   : na, "Stop",   color.red,   style = plot.style_linebr)
+plot(strategy.position_size > 0 ? targetPrice : na, "Target", color.green, style = plot.style_linebr)
+bgcolor(inWindow ? color.new(color.gray, 94) : na, title = "Trading window")
