@@ -1,0 +1,32 @@
+//@version=6
+// XRP trend-following EMA cross, long only (spot). A first draft to test on paper, not a recommendation.
+// Chart: XRPUSD (Coinbase) or XRPUSDT (Binance), 4-hour bars.
+// Create one TradingView alert on this strategy with "Order fills only" and paste
+// examples/alerts/tradingview-strategy-message.json into the Message box.
+strategy("XRP Trend EMA Cross", overlay = true,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 10,
+     commission_type = strategy.commission.percent, commission_value = 0.1,
+     slippage = 3)
+
+fastLen  = input.int(9,   "Fast EMA",          minval = 1)
+slowLen  = input.int(21,  "Slow EMA",          minval = 2)
+trendLen = input.int(200, "Trend filter EMA",  minval = 10)
+
+fastMA  = ta.ema(close, fastLen)
+slowMA  = ta.ema(close, slowLen)
+trendMA = ta.ema(close, trendLen)
+
+// Entry: fast EMA crosses above slow EMA while price is above the trend EMA.
+longEntry = ta.crossover(fastMA, slowMA) and close > trendMA
+// Exit: fast EMA crosses back below slow EMA.
+longExit  = ta.crossunder(fastMA, slowMA)
+
+if longEntry
+    strategy.entry("Long", strategy.long)
+
+if longExit
+    strategy.close("Long")
+
+plot(fastMA,  "Fast EMA",  color.teal)
+plot(slowMA,  "Slow EMA",  color.orange)
+plot(trendMA, "Trend EMA", color.gray, 2)
